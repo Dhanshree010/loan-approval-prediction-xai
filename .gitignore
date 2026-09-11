@@ -19,8 +19,6 @@ var/
 *.egg-info/
 .installed.cfg
 *.egg
-*.pkl
-*.model
 
 # Virtual environments
 venv/

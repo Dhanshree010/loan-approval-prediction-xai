@@ -9,9 +9,17 @@ import os
 # Set page config
 st.set_page_config(page_title="Loan Approval Predictor", layout="wide", page_icon="🏦")
 
-# Load artifacts
+# Load artifacts with auto-train fallback
 @st.cache_resource
 def load_artifacts():
+    required_files = ["model.pkl", "scaler.pkl", "features.pkl", "encoders.pkl"]
+    if not all(os.path.exists(f) for f in required_files):
+        with st.spinner("Training model for the first time..."):
+            import model as train_script
+            df_train = train_script.load_data()
+            X_train, y_train = train_script.preprocess_data(df_train)
+            train_script.train_model(X_train, y_train)
+
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
     with open("scaler.pkl", "rb") as f:
@@ -26,7 +34,7 @@ def load_artifacts():
 try:
     model, scaler, features, encoders = load_artifacts()
 except Exception as e:
-    st.error("Could not load model artifacts. Please run `python model.py` first to train the model.")
+    st.error(f"Error initializing model artifacts: {e}")
     st.stop()
 
 # Load sample data for global explainability
